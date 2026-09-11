@@ -1,0 +1,8 @@
+{
+  "projects": {
+    "default": "goamoments-erp",
+    "test": "goamoments-erp-test"
+  },
+  "targets": {},
+  "etags": {}
+}

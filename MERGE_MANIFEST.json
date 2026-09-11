@@ -1,0 +1,31 @@
+{
+  "base_project": "Goamoments_ERP_Firebase-main.zip",
+  "role_projects": [
+    "Business_Development",
+    "Business_Relation",
+    "Admin",
+    "IT",
+    "Financial",
+    "Business_operation"
+  ],
+  "archives_included": [
+    "GoaMoments_Business_Development-main.zip",
+    "GoaMoments_Business_Relation-main.zip",
+    "GoaMoments_Admin-main.zip",
+    "GoaMoments_IT-main.zip",
+    "GoaMoments_Financial-main.zip",
+    "GoaMoments_Business_operation-main.zip",
+    "Goamoments_ERP_Firebase-main.zip"
+  ],
+  "preservation_strategy": {
+    "base": "Firebase ERP copied into the merged project root.",
+    "role_sources": "Complete extracted copy of every role project is under _role_sources/<role>/.",
+    "conflicts": "Files with different content from the base/main merge are additionally preserved under _role_conflicts/<role>/.",
+    "identical_files": "Identical files are not duplicated in the main root, but remain in their complete original role source tree."
+  },
+  "counts": {
+    "files_added_to_main_merge": 1147,
+    "identical_files_not_duplicated": 3225,
+    "conflicting_files_preserved": 439
+  }
+}
