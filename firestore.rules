@@ -1,11 +1,15 @@
 rules_version = '2';
 
-// All reads/writes go through the Next.js server using the Firebase Admin
-// SDK (see db/index.ts), which bypasses these rules entirely. Client-side
-// SDK access is intentionally denied here — the browser never talks to
-// Firestore directly in this app.
 service cloud.firestore {
   match /databases/{database}/documents {
+    // User profile access: Authenticated users can read their own user profile document
+    match /users/{userId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      // Client write is disabled; user creation and role assignments are managed securely via Admin SDK or backend
+      allow write: if false;
+    }
+
+    // Default deny for all other collections
     match /{document=**} {
       allow read, write: if false;
     }
