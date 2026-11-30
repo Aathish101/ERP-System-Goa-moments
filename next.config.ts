@@ -1,7 +1,15 @@
+
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Allow access from devices on your local Wi-Fi network
+  allowedDevOrigins: [
+    "192.168.0.4",
+    "localhost",
+    "127.0.0.1",
+    "192.168.0.6",
+    "192.168.0.5",
+  ],
 };
 
 export default nextConfig;

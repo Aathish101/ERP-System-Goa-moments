@@ -1,7 +1,13 @@
 import type { Firestore } from "firebase-admin/firestore";
 import { getDb } from "./index";
 
-export const DEPARTMENTS = ["Development", "BPO", "Documentation", "Marketing"] as const;
+export const DEPARTMENTS = [
+  "Management",
+  "Development",
+  "BPO",
+  "Documentation",
+  "Marketing",
+] as const;
 export type Department = (typeof DEPARTMENTS)[number];
 export type Role = "DM" | "GM" | "LEAD" | "EMPLOYEE";
 
@@ -72,23 +78,104 @@ const LEGACY_SEED_HASHES: Record<string, string> = {
 };
 
 const ROSTER: SeedUser[] = [
-  { id: "GM-DM-001", username: "dm.bupathiraj", name: "Bupathiraj", role: "DM", title: "DM", primaryDepartment: null, initials: "BR", salt: "7533125c65cde53960adee04d12cc026", hash: "3eec5775b97db1d88c9b7c161497bb33345a14390b1ddc585810078e8e7ea5ff", departments: [] },
-  { id: "GM-GM-001", username: "gm.aathish", name: "Aathish", role: "GM", title: "General Manager", primaryDepartment: null, initials: "AA", salt: "4d99182739e3648ede291b70cd6b7cf8", hash: "85582bdafb0c7c2320a24a30715905ba4f8f255bcd0ffbd46480bad8c9b9aefe", departments: [] },
-  { id: "GM-DEV-001", username: "lead.development", name: "Muthuselvam", role: "LEAD", title: "Development Lead", primaryDepartment: "Development", initials: "MS", salt: "068543b4e65c38aa835d7346ab04e1dd", hash: "6f572a26ffa86ad2c6c41912749a184a4ca74327a15201651e43c3e493a05e7d", departments: [["Development", 1]] },
-  { id: "GM-DEV-002", username: "dev.kishore", name: "Kishore", role: "EMPLOYEE", title: "Development Team", primaryDepartment: "Development", initials: "KI", salt: "a869b0a43cd4e4c241ad871dd1b5241c", hash: "b9dc3978a3fad8e32563792b081ea8d54f357f77a7f9d5eb8127493fb1e16038", departments: [["Development", 1]] },
-  { id: "GM-DEV-003", username: "dev.mahendaran", name: "Mahendaran", role: "EMPLOYEE", title: "Development Team", primaryDepartment: "Development", initials: "MA", salt: "c1a0d3ff721b378c91859c89f95c63bd", hash: "79c0e737379b0cc687d0025b90e3c5020f25d53f9e15da4da2df4f09267236fb", departments: [["Development", 1]] },
-  { id: "GM-DEV-004", username: "dev.rahul", name: "Rahul", role: "EMPLOYEE", title: "Development Team", primaryDepartment: "Development", initials: "RA", salt: "78109b2fb880891deeb09405706048f6", hash: "ba5e7c46e0f23700ea4a8cc0652d30037d7946d1473f2036e69ed4784d369e2a", departments: [["Development", 1]] },
-  { id: "GM-DEV-005", username: "dev.ram", name: "Ram", role: "EMPLOYEE", title: "Development Team", primaryDepartment: "Development", initials: "RM", salt: "e1979f8e0a157784c8d7596e41dc795f", hash: "0b4fa570114117771d9770c893f139a08109445eed40f64fc30a66f3b08a6e81", departments: [["Development", 1]] },
-  { id: "GM-DEV-006", username: "dev.sahil", name: "Sahil", role: "EMPLOYEE", title: "Development Team", primaryDepartment: "Development", initials: "SA", salt: "36f84610e754884ec98671b4bb7f81d7", hash: "69d1c01eb2e9df650140fe80f3f7cc59642e4fec18212f2cae4905ddb5bcdf1b", departments: [["Development", 1]] },
-  { id: "GM-BPO-001", username: "lead.bpo", name: "Lakshmi", role: "LEAD", title: "BPO Lead", primaryDepartment: "BPO", initials: "LA", salt: "1757831cbd83a5076c72a8478eb8e09c", hash: "e2f73acaf468f4f8bfe9696364b7d6f381356e03a5db28a71905fb3180c7021d", departments: [["BPO", 1]] },
-  { id: "GM-BPO-002", username: "emp.archana", name: "Archana", role: "EMPLOYEE", title: "BPO & Documentation Executive", primaryDepartment: "BPO", initials: "AR", salt: "df8bb2ec2562824d1108ebb965ea79f2", hash: "9064f412c20278814641355a6a8cd5d568feead4481ea6e165a3ac97cc381e5d", departments: [["BPO", 1], ["Documentation", 0]] },
-  { id: "GM-BPO-003", username: "bpo.natchathra", name: "Natchathra", role: "EMPLOYEE", title: "BPO Team", primaryDepartment: "BPO", initials: "NA", salt: "f56210725c2cc6582d3bf0f0a4a528ff", hash: "f9a2af0d6bd7cbac0c5a33dfd58decb0d8541daf7f8e8f7d2e3e6c5226797ab4", departments: [["BPO", 1]] },
-  { id: "GM-BPO-004", username: "bpo.sudeshika", name: "Sudeshika", role: "EMPLOYEE", title: "BPO Team", primaryDepartment: "BPO", initials: "SU", salt: "6a035b94bd24a93f9be0c324b04acb6f", hash: "9e0e1cbbbbef1af3828c62b9f9807b59a65c6389ca97122ff6129b10d6ef3c31", departments: [["BPO", 1]] },
-  { id: "GM-DOC-001", username: "lead.documentation", name: "Dhaya", role: "LEAD", title: "Documentation Lead", primaryDepartment: "Documentation", initials: "DH", salt: "4a56ff829b7e90885915c33b2f0843e1", hash: "db14b248abc30c1ccfeb4d11f6446b37fb895c4e7cf1369a90bf60979af5f4db", departments: [["Documentation", 1]] },
-  { id: "GM-MKT-001", username: "lead.marketing", name: "Nagalakshmi", role: "LEAD", title: "Marketing Lead", primaryDepartment: "Marketing", initials: "NL", salt: "fd0a1b581651f4e9743436c1027bb84b", hash: "69f5785216ebdbcb243b64120c39df8ef316f0e347baa97ce8dac3160cb70ede", departments: [["Marketing", 1]] },
-  { id: "GM-MKT-002", username: "marketing.srimathi", name: "Srimathi", role: "EMPLOYEE", title: "Marketing Team", primaryDepartment: "Marketing", initials: "SR", salt: "30751405e65dc98b9c3d95efea45cf50", hash: "420c38d04c19982cd81e568fe67c1b67c7d953411845138ad0eade302833e74d", departments: [["Marketing", 1]] },
-  { id: "GM-MKT-003", username: "marketing.sandhiya", name: "Sandhiya", role: "EMPLOYEE", title: "Marketing Team", primaryDepartment: "Marketing", initials: "SN", salt: "1a67fc7da02a568d2003379dded2110e", hash: "9a1833cba74aab20c5a33dbbe3fc8e770920bb5f6c5fe4820d6cc933abc99bbd", departments: [["Marketing", 1]] },
+  {
+    id: "GM-DM-001",
+    username: "dm.bupathiraj",
+    name: "Bupathiraj",
+    role: "DM",
+    title: "DM",
+    primaryDepartment: "Management",
+    initials: "BR",
+    salt: "7533125c65cde53960adee04d12cc026",
+    hash: "3eec5775b97db1d88c9b7c161497bb33345a14390b1ddc585810078e8e7ea5ff",
+    departments: [["Management", 1]],
+  },
+  {
+    id: "GM-GM-001",
+    username: "gm.aathish",
+    name: "Aathish",
+    role: "GM",
+    title: "General Manager",
+    primaryDepartment: "Management",
+    initials: "AA",
+    salt: "4d99182739e3648ede291b70cd6b7cf8",
+    hash: "85582bdafb0c7c2320a24a30715905ba4f8f255bcd0ffbd46480bad8c9b9aefe",
+    departments: [["Management", 1]],
+  },
+  {
+    id: "GM-DEV-001",
+    username: "lead.development",
+    name: "Muthuselvam",
+    role: "EMPLOYEE",
+    title: "Development Lead",
+    primaryDepartment: "Development",
+    initials: "MS",
+    salt: "068543b4e65c38aa835d7346ab04e1dd",
+    hash: "6f572a26ffa86ad2c6c41912749a184a4ca74327a15201651e43c3e493a05e7d",
+    departments: [["Development", 1]],
+  },
+  {
+    id: "GM-BPO-001",
+    username: "lead.bpo",
+    name: "Lakshmi",
+    role: "EMPLOYEE",
+    title: "BPO Lead",
+    primaryDepartment: "Development",
+    initials: "LA",
+    salt: "1757831cbd83a5076c72a8478eb8e09c",
+    hash: "e2f73acaf468f4f8bfe9696364b7d6f381356e03a5db28a71905fb3180c7021d",
+    departments: [["Development", 1]],
+  },
+  {
+    id: "GM-DOC-001",
+    username: "lead.documentation",
+    name: "Dhaya",
+    role: "EMPLOYEE",
+    title: "Documentation Lead",
+    primaryDepartment: "Documentation",
+    initials: "DH",
+    salt: "4a56ff829b7e90885915c33b2f0843e1",
+    hash: "db14b248abc30c1ccfeb4d11f6446b37fb895c4e7cf1369a90bf60979af5f4db",
+    departments: [["Documentation", 1], ["Marketing", 1]],
+  },
+  {
+    id: "GM-MKT-001",
+    username: "lead.marketing",
+    name: "Nagalakshmi",
+    role: "EMPLOYEE",
+    title: "Marketing Lead",
+    primaryDepartment: "Development",
+    initials: "NL",
+    salt: "fd0a1b581651f4e9743436c1027bb84b",
+    hash: "69f5785216ebdbcb243b64120c39df8ef316f0e347baa97ce8dac3160cb70ede",
+    departments: [["Development", 1]],
+  },
+  {
+    id: "GM-MKT-002",
+    username: "marketing.srimathi",
+    name: "Srimathi",
+    role: "EMPLOYEE",
+    title: "Marketing Team",
+    primaryDepartment: "Documentation",
+    initials: "SR",
+    salt: "30751405e65dc98b9c3d95efea45cf50",
+    hash: "420c38d04c19982cd81e568fe67c1b67c7d953411845138ad0eade302833e74d",
+    departments: [["Documentation", 1], ["Marketing", 1]],
+  },
+  {
+    id: "GM-MKT-003",
+    username: "marketing.sandhiya",
+    name: "Sandhiya",
+    role: "EMPLOYEE",
+    title: "Marketing Team",
+    primaryDepartment: "Documentation",
+    initials: "SN",
+    salt: "1a67fc7da02a568d2003379dded2110e",
+    hash: "9a1833cba74aab20c5a33dbbe3fc8e770920bb5f6c5fe4820d6cc933abc99bbd",
+    departments: [["Documentation", 1]],
+  },
 ];
+
 
 // --- Firestore collections -------------------------------------------------
 // gm_users          doc id = user id, holds departments[] directly (no join table)
@@ -134,24 +221,26 @@ export async function ensureErpDatabase() {
 }
 
 async function initializeErpDatabase() {
+
   const db = await database();
 
+  // Never delete existing tasks or attendance.
   const metaRef = db.collection("gm_meta").doc("fresh_goa_moments_erp_v2");
   const metaSnap = await metaRef.get();
+
   if (!metaSnap.exists) {
-    for (const collectionName of ["gm_tasks", "gm_attendance"] as const) {
-      const snap = await db.collection(collectionName).get();
-      const batch = db.batch();
-      snap.docs.forEach((doc) => batch.delete(doc.ref));
-      if (!snap.empty) await batch.commit();
-    }
-    await metaRef.set({ value: new Date().toISOString() });
+    await metaRef.set({
+      value: new Date().toISOString(),
+      note: "Initialized without deleting existing ERP data",
+    });
   }
 
   for (const user of ROSTER) {
     const userRef = db.collection("gm_users").doc(user.id);
     const userSnap = await userRef.get();
+
     const departments = sortedDepartments(user.departments);
+
     const baseFields = {
       username: user.username,
       usernameLower: user.username.toLowerCase(),
@@ -172,14 +261,67 @@ async function initializeErpDatabase() {
         createdAt: new Date().toISOString(),
       });
     } else {
-      await userRef.set(baseFields, { merge: true });
       const existing = userSnap.data() as Record<string, unknown>;
       const legacyHash = LEGACY_SEED_HASHES[user.id];
+
       if (legacyHash && existing.passwordHash === legacyHash) {
-        await userRef.set({ passwordSalt: user.salt, passwordHash: user.hash }, { merge: true });
+        await userRef.set(
+          {
+            passwordSalt: user.salt,
+            passwordHash: user.hash,
+          },
+          { merge: true }
+        );
       }
     }
   }
+
+  // const db = await database();
+
+  // const metaRef = db.collection("gm_meta").doc("fresh_goa_moments_erp_v2");
+  // const metaSnap = await metaRef.get();
+  // if (!metaSnap.exists) {
+  //   for (const collectionName of ["gm_tasks", "gm_attendance"] as const) {
+  //     const snap = await db.collection(collectionName).get();
+  //     const batch = db.batch();
+  //     snap.docs.forEach((doc) => batch.delete(doc.ref));
+  //     if (!snap.empty) await batch.commit();
+  //   }
+  //   await metaRef.set({ value: new Date().toISOString() });
+  // }
+
+  // for (const user of ROSTER) {
+  //   const userRef = db.collection("gm_users").doc(user.id);
+  //   const userSnap = await userRef.get();
+  //   const departments = sortedDepartments(user.departments);
+  //   const baseFields = {
+  //     username: user.username,
+  //     usernameLower: user.username.toLowerCase(),
+  //     name: user.name,
+  //     role: user.role,
+  //     title: user.title,
+  //     primaryDepartment: user.primaryDepartment,
+  //     initials: user.initials,
+  //     active: true,
+  //     departments,
+  //   };
+
+  //   if (!userSnap.exists) {
+  //     await userRef.set({
+  //       ...baseFields,
+  //       passwordSalt: user.salt,
+  //       passwordHash: user.hash,
+  //       createdAt: new Date().toISOString(),
+  //     });
+  //   } else {
+  //     await userRef.set(baseFields, { merge: true });
+  //     const existing = userSnap.data() as Record<string, unknown>;
+  //     const legacyHash = LEGACY_SEED_HASHES[user.id];
+  //     if (legacyHash && existing.passwordHash === legacyHash) {
+  //       await userRef.set({ passwordSalt: user.salt, passwordHash: user.hash }, { merge: true });
+  //     }
+  //   }
+  // }
 }
 
 type UserDoc = {
