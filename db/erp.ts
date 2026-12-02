@@ -9,7 +9,7 @@ export const DEPARTMENTS = [
   "Marketing",
 ] as const;
 export type Department = (typeof DEPARTMENTS)[number];
-export type Role = "DM" | "GM" | "LEAD" | "EMPLOYEE";
+export type Role = "DM" | "GM" |  "EMPLOYEE";
 
 export type ERPUser = {
   id: string;
@@ -62,7 +62,7 @@ const LEGACY_SEED_HASHES: Record<string, string> = {
   "GM-DM-001": "037bcbcc8a41425c36ace986e4e7a17d275731f546fa4a72c1ae1ef05b3e39fd",
   "GM-GM-001": "85acdf8ecb1c20a488a42f292fe5b1eae0bd3d4a8d9e00e9d65d576f3299f06f",
   "GM-DEV-001": "52a8113ecaa85224a20592ea161f5a3d08a89cb659139b35b3d55d8ea3ab0f5b",
-  "GM-DEV-002": "e7d2cad310615ed56db4fe2035b4e4d5a6627845477cc305e6a3461eaf5cda37",
+  "GM-DEV-002": "e7d2cad310615ed56db4fe2035b4e4d5a6627845477cc305e6a3461eaf5cda37", 
   "GM-DEV-003": "8099b7a80dec9cb6ffc678868aa598f45e9911183e59d415376159aa459f48d2",
   "GM-DEV-004": "d1addba5f022871a3e5b0be0be8fc20dad13be0cef1b5aa9653278cd4c141df5",
   "GM-DEV-005": "64cfd4e6ea197f8be8a34585102e99b102613af53b18a70be71bd4379f6ebc96",
@@ -100,6 +100,20 @@ const ROSTER: SeedUser[] = [
     initials: "AA",
     salt: "4d99182739e3648ede291b70cd6b7cf8",
     hash: "85582bdafb0c7c2320a24a30715905ba4f8f255bcd0ffbd46480bad8c9b9aefe",
+    departments: [["Management", 1]],
+  },
+    {
+    id: "GM-GM-002",
+    username: "gm.mohan",
+    email: "mohanraj.raana@gmail.com",
+    firebaseUid: "RAD0qlIGxnQwtx2Adh9KFkXq3LG2",
+    name: "Mohan",
+    role: "GM",
+    title: "General Manager",
+    primaryDepartment: "Management",
+    initials: "MO",
+    salt: "96fc8f5beaea2e77cea6b4cebffcf80d",
+    hash: "642d9bae22e64f81b929ead3e5540e12d15966c95c839b6ba4261d81cda078da",
     departments: [["Management", 1]],
   },
   {
@@ -241,40 +255,44 @@ async function initializeErpDatabase() {
 
     const departments = sortedDepartments(user.departments);
 
-    const baseFields = {
-      username: user.username,
-      usernameLower: user.username.toLowerCase(),
-      name: user.name,
-      role: user.role,
-      title: user.title,
-      primaryDepartment: user.primaryDepartment,
-      initials: user.initials,
-      active: true,
-      departments,
-    };
 
-    if (!userSnap.exists) {
-      await userRef.set({
-        ...baseFields,
-        passwordSalt: user.salt,
-        passwordHash: user.hash,
-        createdAt: new Date().toISOString(),
-      });
-    } else {
-      const existing = userSnap.data() as Record<string, unknown>;
-      const legacyHash = LEGACY_SEED_HASHES[user.id];
+const baseFields = {
+        ...(user.email ? { email: user.email } : {}),
+      ...(user.firebaseUid ? { firebaseUid: user.firebaseUid } : {}),
+  username: user.username,
+  usernameLower: user.username.toLowerCase(),
+  name: user.name,
+  role: user.role,
+  title: user.title,
+  primaryDepartment: user.primaryDepartment,
+  initials: user.initials,
+  departments,
+};
 
-      if (legacyHash && existing.passwordHash === legacyHash) {
-        await userRef.set(
-          {
-            passwordSalt: user.salt,
-            passwordHash: user.hash,
-          },
-          { merge: true }
-        );
-      }
-    }
+if (!userSnap.exists) {
+  await userRef.set({
+    ...baseFields,
+    active: true,
+    passwordSalt: user.salt,
+    passwordHash: user.hash,
+    createdAt: new Date().toISOString(),
+  });
+} else {
+  const existing = userSnap.data() as Record<string, unknown>;
+  const legacyHash = LEGACY_SEED_HASHES[user.id];
+
+  const updates: Record<string, unknown> = {
+    ...baseFields,
+  };
+
+  if (legacyHash && existing.passwordHash === legacyHash) {
+    updates.passwordSalt = user.salt;
+    updates.passwordHash = user.hash;
   }
+
+  // Preserve the existing active/inactive status.
+  await userRef.set(updates, { merge: true });
+}
 
   // const db = await database();
 
@@ -322,6 +340,7 @@ async function initializeErpDatabase() {
   //     }
   //   }
   // }
+}
 }
 
 type UserDoc = {
@@ -424,7 +443,11 @@ export async function getUserById(id: string): Promise<ERPUser | null> {
   return rowToUser(doc.id, data);
 }
 
-const ROLE_RANK: Record<Role, number> = { DM: 1, GM: 2, LEAD: 3, EMPLOYEE: 4 };
+const ROLE_RANK: Record<Role, number> = {
+  DM: 1,
+  GM: 2,
+  EMPLOYEE: 3,
+};
 
 export async function listUsers(): Promise<ERPUser[]> {
   await ensureErpDatabase();
@@ -451,10 +474,12 @@ export function isLeadership(user: ERPUser) {
   return user.role === "DM" || user.role === "GM";
 }
 
-export function canManageDepartment(user: ERPUser, department: Department) {
-  return isLeadership(user) || (user.role === "LEAD" && user.departments.includes(department));
+export function canManageDepartment(
+  user: ERPUser,
+  department: Department
+) {
+  return isLeadership(user);
 }
-
 const TASK_STATUS_RANK: Record<ERPTask["status"], number> = {
   Blocked: 1,
   Review: 2,
@@ -486,11 +511,11 @@ export async function listTasksFor(user: ERPUser): Promise<ERPTask[]> {
 
   let tasks = snap.docs.map((doc) => ({ id: Number(doc.id), ...(doc.data() as TaskDoc) }));
 
-  if (user.role === "LEAD") {
-    tasks = tasks.filter((task) => user.departments.includes(task.department));
-  } else if (user.role === "EMPLOYEE") {
-    tasks = tasks.filter((task) => task.assigneeId === user.id);
-  }
+  if (user.role === "EMPLOYEE") {
+  tasks = tasks.filter(
+    (task) => task.assigneeId === user.id
+  );
+}
 
   return tasks
     .map((task) => {
@@ -685,15 +710,20 @@ function rowToAttendance(
 function inScope(
   user: ERPUser,
   row: AttendanceDoc,
-  users: Map<string, { name: string; initials: string; title: string; primaryDepartment: Department | null }>,
+  users: Map<string, {
+    name: string;
+    initials: string;
+    title: string;
+    primaryDepartment: Department | null;
+  }>,
   departmentsByUser: Map<string, Department[]>,
 ): boolean {
-  if (user.role === "LEAD") {
-    const rowUserDepartments = departmentsByUser.get(row.userId) ?? [];
-    return rowUserDepartments.some((department) => user.departments.includes(department));
+
+  if (user.role === "EMPLOYEE") {
+    return row.userId === user.id;
   }
-  if (user.role === "EMPLOYEE") return row.userId === user.id;
-  return true;
+
+  return user.role === "DM" || user.role === "GM";
 }
 
 async function departmentsByUserId(): Promise<Map<string, Department[]>> {
@@ -835,50 +865,102 @@ export async function monthlyAttendanceSummary(user: ERPUser, year: number, mont
   return Array.from(byUser.values()).sort((a, b) => a.name.localeCompare(b.name));
 }
 
-export async function listRecentActivity(limit = 12) {
+
+export async function listRecentActivity(
+  user: ERPUser,
+  limit = 12
+) {
   await ensureErpDatabase();
+
   const db = await database();
-  const [taskUpdatesSnap, attendanceSnap, users, tasksSnap] = await Promise.all([
-    db.collection("gm_task_updates").orderBy("createdAt", "desc").limit(limit).get(),
-    db.collection("gm_attendance").orderBy("createdAt", "desc").limit(limit).get(),
+
+  const [
+    taskUpdatesSnap,
+    attendanceSnap,
+    users,
+    tasksSnap,
+  ] = await Promise.all([
+    db.collection("gm_task_updates")
+      .orderBy("createdAt", "desc")
+      .limit(100)
+      .get(),
+
+    db.collection("gm_attendance")
+      .orderBy("createdAt", "desc")
+      .limit(100)
+      .get(),
+
     allUsersById(),
     db.collection("gm_tasks").get(),
   ]);
+
   const tasksById = new Map<number, TaskDoc>();
-  tasksSnap.docs.forEach((doc) => tasksById.set(Number(doc.id), doc.data() as TaskDoc));
 
-  const taskEvents = taskUpdatesSnap.docs.map((doc) => {
-    const row = doc.data() as { taskId: number; userId: string; status: string; note: string; createdAt: string };
-    const task = tasksById.get(row.taskId);
-    return {
-      type: "task" as const,
-      occurred_at: row.createdAt,
-      actor: users.get(row.userId)?.name ?? "Unknown",
-      detail: row.note,
-      subject: task?.title ?? "Unknown task",
-      department: task?.department ?? null,
-      state: row.status,
-    };
+  tasksSnap.docs.forEach((doc) => {
+    tasksById.set(
+      Number(doc.id),
+      doc.data() as TaskDoc
+    );
   });
 
-  const attendanceEvents = attendanceSnap.docs.map((doc) => {
-    const row = doc.data() as AttendanceDoc;
-    const person = users.get(row.userId);
-    return {
-      type: "attendance" as const,
-      occurred_at: row.clockOut ?? row.clockIn,
-      actor: person?.name ?? "Unknown",
-      detail: row.clockOut === null ? "Clocked in" : "Clocked out",
-      subject: person?.title ?? "",
-      department: person?.primaryDepartment ?? null,
-      state: row.clockOut === null ? "Working" : "Finished",
-    };
-  });
+  const leadership = isLeadership(user);
 
+  const taskEvents = taskUpdatesSnap.docs
+    .map((doc) => doc.data() as {
+      taskId: number;
+      userId: string;
+      status: string;
+      note: string;
+      createdAt: string;
+    })
+    .filter((row) =>
+      leadership || row.userId === user.id
+    )
+    .map((row) => {
+      const task = tasksById.get(row.taskId);
+
+      return {
+        type: "task" as const,
+        occurred_at: row.createdAt,
+        actor: users.get(row.userId)?.name ?? "Unknown",
+        detail: row.note,
+        subject: task?.title ?? "Unknown task",
+        department: task?.department ?? null,
+        state: row.status,
+      };
+    });
+
+  const attendanceEvents = attendanceSnap.docs
+    .map((doc) => doc.data() as AttendanceDoc)
+    .filter((row) =>
+      leadership || row.userId === user.id
+    )
+    .map((row) => {
+      const person = users.get(row.userId);
+
+      return {
+        type: "attendance" as const,
+        occurred_at: row.clockOut ?? row.clockIn,
+        actor: person?.name ?? "Unknown",
+        detail: row.clockOut === null
+          ? "Clocked in"
+          : "Clocked out",
+        subject: person?.title ?? "",
+        department: person?.primaryDepartment ?? null,
+        state: row.clockOut === null
+          ? "Working"
+          : "Finished",
+      };
+    });
+
+  
   return [...taskEvents, ...attendanceEvents]
-    .sort((a, b) => b.occurred_at.localeCompare(a.occurred_at))
+    .sort((a, b) =>
+      b.occurred_at.localeCompare(a.occurred_at)
+    )
     .slice(0, limit);
 }
+
 
 export async function createSession(userId: string) {
   await ensureErpDatabase();
