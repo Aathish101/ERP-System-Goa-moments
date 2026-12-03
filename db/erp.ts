@@ -125,8 +125,8 @@ const ROSTER: SeedUser[] = [
   title: "General Manager",
   primaryDepartment: "Management",
   initials: "RU",
-  salt: "REPLACE_WITH_GENERATED_SALT",
-  hash: "REPLACE_WITH_GENERATED_HASH",
+  salt: "31b4a1490d458df1f4898578fed38d17",
+  hash: "665a309e4034b40264f0fdd6cfd7c7686621f4ee8a9ab61cfb5307bfa34b48bc",
   departments: [["Management", 1]],
 },
   {
