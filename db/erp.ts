@@ -9,7 +9,7 @@ export const DEPARTMENTS = [
   "Marketing",
 ] as const;
 export type Department = (typeof DEPARTMENTS)[number];
-export type Role = "DM" | "GM" |  "EMPLOYEE";
+export type Role = "MD" | "GM" |  "EMPLOYEE";
 
 export type ERPUser = {
   id: string;
@@ -59,7 +59,7 @@ const PASSWORD_HASH_ITERATIONS = 100_000;
 // only accounts that still have an untouched original hash are migrated. A user
 // who already changed their password is therefore never reset by this repair.
 const LEGACY_SEED_HASHES: Record<string, string> = {
-  "GM-DM-001": "037bcbcc8a41425c36ace986e4e7a17d275731f546fa4a72c1ae1ef05b3e39fd",
+  "GM-MD-001": "037bcbcc8a41425c36ace986e4e7a17d275731f546fa4a72c1ae1ef05b3e39fd",
   "GM-GM-001": "85acdf8ecb1c20a488a42f292fe5b1eae0bd3d4a8d9e00e9d65d576f3299f06f",
   "GM-DEV-001": "52a8113ecaa85224a20592ea161f5a3d08a89cb659139b35b3d55d8ea3ab0f5b",
   "GM-DEV-002": "e7d2cad310615ed56db4fe2035b4e4d5a6627845477cc305e6a3461eaf5cda37", 
@@ -79,11 +79,11 @@ const LEGACY_SEED_HASHES: Record<string, string> = {
 
 const ROSTER: SeedUser[] = [
   {
-    id: "GM-DM-001",
+    id: "GM-MD-001",
     username: "dm.bupathiraj",
     name: "Bupathiraj",
-    role: "DM",
-    title: "DM",
+    role: "MD",
+    title: "MD",
     primaryDepartment: "Management",
     initials: "BR",
     salt: "7533125c65cde53960adee04d12cc026",
@@ -118,7 +118,7 @@ const ROSTER: SeedUser[] = [
   },
   {
     id: "GM-DEV-001",
-    username: "lead.development",
+    username: "dev.muthuselvam",
     name: "Muthuselvam",
     role: "EMPLOYEE",
     title: "Development Lead",
@@ -129,11 +129,11 @@ const ROSTER: SeedUser[] = [
     departments: [["Development", 1]],
   },
   {
-    id: "GM-BPO-001",
-    username: "lead.bpo",
+    id: "GM-DEV-002",
+    username: "dev.lakshmi",
     name: "Lakshmi",
     role: "EMPLOYEE",
-    title: "BPO Lead",
+    title: "Frontend Developer",
     primaryDepartment: "Development",
     initials: "LA",
     salt: "1757831cbd83a5076c72a8478eb8e09c",
@@ -141,11 +141,11 @@ const ROSTER: SeedUser[] = [
     departments: [["Development", 1]],
   },
   {
-    id: "GM-DOC-001",
-    username: "lead.documentation",
+    id: "GM-DOC-003",
+    username: "dev.dhaya",
     name: "Dhaya",
     role: "EMPLOYEE",
-    title: "Documentation Lead",
+    title: "Development Documentation",
     primaryDepartment: "Documentation",
     initials: "DH",
     salt: "4a56ff829b7e90885915c33b2f0843e1",
@@ -153,11 +153,11 @@ const ROSTER: SeedUser[] = [
     departments: [["Documentation", 1], ["Marketing", 1]],
   },
   {
-    id: "GM-MKT-001",
-    username: "lead.marketing",
+    id: "GM-DEV-004",
+    username: "dev.naga",
     name: "Nagalakshmi",
     role: "EMPLOYEE",
-    title: "Marketing Lead",
+    title: "Full Stack Developer",
     primaryDepartment: "Development",
     initials: "NL",
     salt: "fd0a1b581651f4e9743436c1027bb84b",
@@ -165,28 +165,28 @@ const ROSTER: SeedUser[] = [
     departments: [["Development", 1]],
   },
   {
-    id: "GM-MKT-002",
-    username: "marketing.srimathi",
+    id: "GM-DEV-005",
+    username: "dev.srimathi",
     name: "Srimathi",
     role: "EMPLOYEE",
-    title: "Marketing Team",
-    primaryDepartment: "Documentation",
+    title: "Frontend Developer",
+    primaryDepartment: "Development",
     initials: "SR",
     salt: "30751405e65dc98b9c3d95efea45cf50",
     hash: "420c38d04c19982cd81e568fe67c1b67c7d953411845138ad0eade302833e74d",
-    departments: [["Documentation", 1], ["Marketing", 1]],
+    departments: [["Development", 1]],
   },
   {
-    id: "GM-MKT-003",
-    username: "marketing.sandhiya",
+    id: "GM-DEV-006",
+    username: "dev.sandhiya",
     name: "Sandhiya",
     role: "EMPLOYEE",
-    title: "Marketing Team",
-    primaryDepartment: "Documentation",
+    title: "Backend Developer",
+    primaryDepartment: "Development",
     initials: "SN",
     salt: "1a67fc7da02a568d2003379dded2110e",
     hash: "9a1833cba74aab20c5a33dbbe3fc8e770920bb5f6c5fe4820d6cc933abc99bbd",
-    departments: [["Documentation", 1]],
+    departments: [["Development", 1]],
   },
 ];
 
@@ -444,7 +444,7 @@ export async function getUserById(id: string): Promise<ERPUser | null> {
 }
 
 const ROLE_RANK: Record<Role, number> = {
-  DM: 1,
+  MD: 1,
   GM: 2,
   EMPLOYEE: 3,
 };
@@ -471,7 +471,7 @@ async function allUsersById(): Promise<Map<string, { name: string; initials: str
 }
 
 export function isLeadership(user: ERPUser) {
-  return user.role === "DM" || user.role === "GM";
+  return user.role === "MD" || user.role === "GM";
 }
 
 export function canManageDepartment(
@@ -723,7 +723,7 @@ function inScope(
     return row.userId === user.id;
   }
 
-  return user.role === "DM" || user.role === "GM";
+  return user.role === "MD" || user.role === "GM";
 }
 
 async function departmentsByUserId(): Promise<Map<string, Department[]>> {
