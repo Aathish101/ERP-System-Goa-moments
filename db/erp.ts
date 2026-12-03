@@ -121,6 +121,7 @@ const ROSTER: SeedUser[] = [
   username: "gm.ruba",
   firebaseUid: "0xCW449EqPOJdjl4wNdx2VOuO123",
   name: "Ruba",
+  email: "ruba.unix@gmail.com",
   role: "GM",
   title: "General Manager",
   primaryDepartment: "Management",
